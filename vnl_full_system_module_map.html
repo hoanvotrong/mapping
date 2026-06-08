@@ -1,0 +1,205 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:16px 0}
+.phase-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding-left:4px}
+.phase-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.mod{border-radius:10px;padding:12px 14px;cursor:pointer;transition:opacity .15s,box-shadow .15s;min-width:148px;flex:1}
+.mod:hover{opacity:.85}
+.mod.active{box-shadow:0 0 0 2px var(--color-border-primary)}
+.mod-title{font-size:13px;font-weight:500;margin-bottom:4px}
+.mod-sub{font-size:11px;opacity:.75;line-height:1.4}
+.detail-panel{border-radius:10px;border:1px solid var(--color-border-tertiary);padding:16px;margin-top:4px;min-height:180px}
+.detail-panel h3{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.feat{border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.4}
+.feat .fname{font-weight:500;margin-bottom:2px}
+.feat .fdesc{opacity:.7;font-size:11px}
+.phase-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500;margin-left:6px;vertical-align:middle}
+.sc-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sc-chip{border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.sc-chip:hover{opacity:.75}
+.legend{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:10px;height:10px;border-radius:3px}
+</style>
+<div class="wrap">
+
+<div class="phase-label">Phase 1 — go-live 30/09/2026</div>
+<div class="phase-row" id="p1row"></div>
+
+<div class="phase-label" style="margin-top:6px">Phase 2 — sau 30/09/2026</div>
+<div class="phase-row" id="p2row"></div>
+
+<div class="phase-label" style="margin-top:6px">Shared components — dùng chung toàn hệ thống</div>
+<div class="sc-row" id="scrow"></div>
+
+<div class="detail-panel" id="detail">
+  <h3 style="color:var(--color-text-secondary)">Click vào module hoặc shared component để xem chi tiết tính năng</h3>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#534AB7"></div>E-Office</div>
+  <div class="leg"><div class="leg-dot" style="background:#0F6E56"></div>PTKD</div>
+  <div class="leg"><div class="leg-dot" style="background:#854F0B"></div>An Ninh</div>
+  <div class="leg"><div class="leg-dot" style="background:#993C1D"></div>HSE</div>
+  <div class="leg"><div class="leg-dot" style="background:#185FA5"></div>Shared Components</div>
+  <div class="leg"><div class="leg-dot" style="background:#3B6D11"></div>Phase 2</div>
+</div>
+</div>
+
+<script>
+const P1 = [
+  {
+    id:'eo', title:'E-Office', sub:'Phê duyệt · Ký số · Tài liệu',
+    bg:'#EEEDFE', border:'#534AB7', tc:'#26215C',
+    feats:[
+      {n:'Kho tài liệu',d:'Tạo, phiên bản, phân loại, phân quyền xem/sửa'},
+      {n:'Approval workflow',d:'2–4 cấp, parallel, urgency 3 mức, delegate'},
+      {n:'WeSign — ký số',d:'Nội bộ VNL only; KH ký tay → scan → upload'},
+      {n:'Phân quyền',d:'Module → Function → User; 7 roles'},
+      {n:'Quản lý phòng họp',d:'Đặt phòng, lịch, xung đột tự động'},
+      {n:'Task & Calendar',d:'Cá nhân + team, remind, deadline'},
+      {n:'Audit log',d:'Mọi thao tác xem/sửa/xóa đều được ghi lại'},
+      {n:'Dashboard tài liệu',d:'Sắp hết hạn, chờ duyệt, đã duyệt'},
+    ]
+  },
+  {
+    id:'ptkd', title:'PTKD', sub:'CRM · Hợp đồng · Báo giá',
+    bg:'#E1F5EE', border:'#0F6E56', tc:'#04342C',
+    feats:[
+      {n:'CRM khách hàng',d:'Hồ sơ, lịch sử HĐ, phân loại tiềm năng'},
+      {n:'Pipeline Kanban',d:'Tiếp cận → Báo giá → Đàm phán → Ký → Chăm sóc'},
+      {n:'Quản lý hợp đồng',d:'Workflow duyệt nội bộ, ký tay scan upload'},
+      {n:'Phụ lục HĐ',d:'4 loại phụ lục, liên kết HĐ gốc'},
+      {n:'Báo giá từ template',d:'Thư viện template, xuất PDF'},
+      {n:'Cảnh báo hết hạn HĐ',d:'Tự động trước 60 và 30 ngày'},
+      {n:'Dashboard doanh số',d:'Real-time, không cần chờ kế toán'},
+      {n:'Duyệt media social',d:'Facebook/LinkedIn 1 cấp, website 2 cấp'},
+    ]
+  },
+  {
+    id:'an', title:'An Ninh', sub:'Kiểm soát cổng · QR · LPR',
+    bg:'#FAEEDA', border:'#854F0B', tc:'#412402',
+    feats:[
+      {n:'Đăng ký người vào',d:'CB-CNV, nhà thầu, khách vãng lai — 3 luồng'},
+      {n:'Workflow phê duyệt',d:'ATCL duyệt → cấp QR tự động, realtime ≤30s'},
+      {n:'Xác thực cổng',d:'QR / thẻ / vân tay → barrier tự động mở'},
+      {n:'LPR xe',d:'Camera nhận biển số tự động, đối chiếu đăng ký'},
+      {n:'Đào tạo nội quy',d:'Video + trắc nghiệm online trước khi vào lần đầu'},
+      {n:'Cho vào đặc cách',d:'Tài khoản External nhà thầu tự đăng ký'},
+      {n:'Lịch sử ra/vào',d:'Ảnh, thời gian, lưu tối thiểu 90 ngày'},
+      {n:'Dashboard giám sát',d:'Realtime: đang trong cảng, bất thường, quá giờ'},
+    ]
+  },
+  {
+    id:'hse', title:'HSE An Toàn', sub:'Vi phạm · PPE · Đào tạo · KPI',
+    bg:'#FAECE7', border:'#993C1D', tc:'#4A1B0C',
+    feats:[
+      {n:'Tài liệu an toàn',d:'Soạn, duyệt, WeSign, phát hành, hết hạn'},
+      {n:'CSDL mối nguy',d:'Loại, vị trí, mức rủi ro, biện pháp kiểm soát'},
+      {n:'QR ứng phó khẩn',d:'Scan tại chỗ → xem hướng dẫn, hoạt động offline'},
+      {n:'Đào tạo an toàn',d:'QR điểm danh state-based, chứng chỉ điện tử'},
+      {n:'PPE & PCCC',d:'Cấp phát, kiểm định, QR thiết bị, cảnh báo hết hạn'},
+      {n:'Báo cáo vi phạm',d:'Mobile + ảnh/video; 4 trạng thái khắc phục'},
+      {n:'Điều tra 5W2H',d:'Biểu mẫu điều tra sự cố chuẩn hóa'},
+      {n:'Dashboard KPI',d:'Vi phạm, tốc độ khắc phục, tuân thủ, sự cố'},
+    ]
+  },
+];
+
+const P2 = [
+  {
+    id:'hhải', title:'Hàng Hải', sub:'Tàu · Thuyền viên · Job tàu',
+    bg:'#EAF3DE', border:'#3B6D11', tc:'#173404',
+    feats:[
+      {n:'Quản lý đội tàu',d:'Hồ sơ tàu, lịch sử khai thác, bảo dưỡng'},
+      {n:'Quản lý thuyền viên',d:'Hồ sơ, chứng chỉ, hợp đồng lao động thuyền'},
+      {n:'Job tàu',d:'Giao job, lịch hành trình, ghi nhận sản lượng'},
+      {n:'Nhật ký hải hành',d:'Số hóa nhật ký → báo cáo tháng tự động'},
+      {n:'KPI hàng hải',d:'Doanh thu, sản lượng, chi phí vận hành tàu'},
+      {n:'Module KD hàng hải',d:'Báo giá, HĐ vận chuyển biển'},
+    ]
+  },
+  {
+    id:'kthai', title:'Điều Độ Khai Thác', sub:'6 dịch vụ cảng',
+    bg:'#EAF3DE', border:'#3B6D11', tc:'#173404',
+    feats:[
+      {n:'Bến phao',d:'Job sà lan, ghi nhận sản lượng tally real-time'},
+      {n:'ICD',d:'Ghép cont-xe, tally cầu, Bay-Row-Tier, trạm cân'},
+      {n:'Depot',d:'Nhập/cấp rỗng, sửa chữa cont — sync EDI đối tác'},
+      {n:'Kho',d:'3 kho, rút ruột cont, trạm cân ANPR, tồn kho'},
+      {n:'Bãi container',d:'Vị trí cont, dịch vụ cộng thêm — sync CMS EDI'},
+      {n:'Vận tải',d:'4 loại hình lệnh, tài xế cập nhật trạng thái app'},
+      {n:'Dashboard sản lượng',d:'Tổng hợp 6 dịch vụ, real-time, xuất Excel'},
+    ]
+  },
+  {
+    id:'ktvt', title:'Kỹ Thuật Vật Tư', sub:'Bảo trì · Thiết bị · Kho vật tư',
+    bg:'#EAF3DE', border:'#3B6D11', tc:'#173404',
+    feats:[
+      {n:'Quản lý thiết bị',d:'Cẩu, xe nâng, máy móc — lý lịch, bảo dưỡng'},
+      {n:'Ticket bảo trì',d:'Tạo, phân công, theo dõi trạng thái sửa chữa'},
+      {n:'Kho vật tư',d:'Nhập/xuất, tồn kho, đề xuất mua'},
+      {n:'Lịch bảo dưỡng',d:'Định kỳ, cảnh báo đến hạn kiểm định'},
+    ]
+  },
+];
+
+const SC = [
+  {id:'sc01',n:'SC-01 Auth & RBAC',detail:'JWT 15 phút · Refresh 7 ngày · Token blacklist Redis · 7 roles · HttpOnly cookie · Rotation on use'},
+  {id:'sc02',n:'SC-02 Approval WF',detail:'DRAFT→PENDING→IN_REVIEW→IN_SIGNING→APPROVED · 2–4 cấp · Parallel · Delegate MANAGER→DEPUTY · Resubmit 2 options · Scheduler cảnh báo còn 4h'},
+  {id:'sc03',n:'SC-03 Notification',detail:'Push + Email only (không SMS) · Rate limit 20/h/user Redis Sliding Window · CRITICAL bypass toàn bộ · Batch digest cuối giờ'},
+  {id:'sc04',n:'SC-04 WeSign',detail:'Ký số nội bộ VNL only · Webhook trạng thái · PDF signed · KH bên ngoài ký tay → scan → upload'},
+  {id:'sc05',n:'SC-05 QR Code',detail:'State-based (giảng viên bấm Bắt đầu/Kết thúc) · Generate + validate · Offline cache · Scan camera mobile'},
+  {id:'sc06',n:'SC-06 File Storage',detail:'Object Storage (S3-compatible) · 4 access level · Presigned URL · Video vi phạm 50MB · PDF · Ảnh'},
+  {id:'sc07',n:'SC-07 Calendar & Task',detail:'Task cá nhân + team · Meeting room booking · Visibility scope · Remind push/email · Drag-drop calendar'},
+];
+
+function renderMods(items, containerId) {
+  const c = document.getElementById(containerId);
+  items.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'mod';
+    d.id = 'mod-'+m.id;
+    d.style.background = m.bg;
+    d.style.border = '1px solid '+m.border;
+    d.innerHTML = `<div class="mod-title" style="color:${m.tc}">${m.title}</div><div class="mod-sub" style="color:${m.tc}">${m.sub}</div>`;
+    d.onclick = () => showMod(m);
+    c.appendChild(d);
+  });
+}
+
+function showMod(m) {
+  document.querySelectorAll('.mod,.sc-chip').forEach(x=>x.classList.remove('active'));
+  document.getElementById('mod-'+m.id)?.classList.add('active');
+  const d = document.getElementById('detail');
+  const phase2 = P2.find(x=>x.id===m.id);
+  const badge = phase2 ? `<span class="phase-badge" style="background:#EAF3DE;color:#3B6D11">Phase 2</span>` : `<span class="phase-badge" style="background:#EEEDFE;color:#534AB7">Phase 1</span>`;
+  d.innerHTML = `<h3 style="color:${m.tc||'var(--color-text-primary)'}">${m.title} ${badge}</h3><div class="feat-grid">${m.feats.map(f=>`<div class="feat" style="background:${m.bg||'var(--color-background-secondary)'};border:1px solid ${m.border||'var(--color-border-tertiary)'}"><div class="fname" style="color:${m.tc||'var(--color-text-primary)'}">${f.n}</div><div class="fdesc" style="color:${m.tc||'var(--color-text-secondary)'}">${f.d}</div></div>`).join('')}</div>`;
+}
+
+function renderSC() {
+  const c = document.getElementById('scrow');
+  SC.forEach(s => {
+    const d = document.createElement('div');
+    d.className='sc-chip';
+    d.id='mod-'+s.id;
+    d.style.background='#E6F1FB';
+    d.style.border='1px solid #185FA5';
+    d.style.color='#042C53';
+    d.textContent = s.n;
+    d.onclick = () => {
+      document.querySelectorAll('.mod,.sc-chip').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active');
+      const p = document.getElementById('detail');
+      p.innerHTML = `<h3 style="color:#042C53">${s.n} <span class="phase-badge" style="background:#E6F1FB;color:#185FA5">Shared</span></h3><p style="font-size:13px;color:var(--color-text-secondary);margin-top:8px;line-height:1.7">${s.detail}</p><p style="font-size:12px;color:var(--color-text-tertiary);margin-top:10px">Dùng chung cho tất cả module — Phase 1 và Phase 2</p>`;
+    };
+    c.appendChild(d);
+  });
+}
+
+renderMods(P1,'p1row');
+renderMods(P2,'p2row');
+renderSC();
+</script>
